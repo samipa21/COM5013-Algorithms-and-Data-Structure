@@ -1,29 +1,76 @@
 from models.contact import Contact
+from data_structures.hash_map import HashMap
 
 
 def main():
-    """Entry point for testing the Contact model."""
+    """Demonstrate contact storage using a custom hash map."""
 
-    # Create a sample contact with valid information
-    contact = Contact(
-        name="James Smith",
-        phone="+44 7700 900123",
-        email="james@example.com",
-        address="London, United Kingdom",
-        category="Work"
-    )
+    # Initialise the custom hash map
+    contact_map = HashMap()
 
-    # Display confirmation and basic contact information
-    print("Contact created successfully!")
-    print(contact)
+    # Create sample contact objects
+    contacts = [
+        Contact(
+            "James Smith",
+            "07700900123",
+            "james@example.com",
+            "London",
+            "Work"
+        ),
+        Contact(
+            "Sarah Johnson",
+            "07700900124",
+            "sarah@example.com",
+            "Manchester",
+            "Friends"
+        ),
+        Contact(
+            "Emily Wilson",
+            "07700900125",
+            "emily@example.com",
+            "Birmingham",
+            "Family"
+        )
+    ]
 
-    # Display all contact attributes
-    print("\nContact details:")
+    # Store each contact using its phone number as the key
+    for contact in contacts:
+        contact_map.put(contact.phone, contact)
 
-    for key, value in contact.to_dict().items():
+    print("=" * 50)
+    print("CONTACTHUB - HASH MAP DEMONSTRATION")
+    print("=" * 50)
+
+    # Display all stored contacts
+    print("\nStored contacts:")
+
+    for contact in contact_map.values():
+        print(contact)
+
+    # Retrieve a contact using its phone number
+    print("\nSearching for contact: 07700900124")
+
+    result = contact_map.get("07700900124")
+
+    if result:
+        print("Contact found:", result)
+    else:
+        print("Contact not found.")
+
+    # Display internal hash map statistics
+    print("\nHash Map Statistics:")
+
+    for key, value in contact_map.statistics().items():
         print(f"{key}: {value}")
 
+    # Remove a contact from the hash map
+    print("\nDeleting contact: 07700900123")
 
-# Execute the main function when the file is run directly
+    if contact_map.remove("07700900123"):
+        print("Contact deleted successfully.")
+
+    print("\nRemaining contacts:", len(contact_map))
+
+
 if __name__ == "__main__":
     main()
