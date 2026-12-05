@@ -1,75 +1,82 @@
 from models.contact import Contact
 from data_structures.hash_map import HashMap
+from algorithms.searching import SearchAlgorithms
+
+
+def display_results(result):
+    """Display search results and performance measurements."""
+
+    print("\nAlgorithm:", result["algorithm"])
+
+    if result["results"]:
+
+        for contact in result["results"]:
+            print("Contact found:", contact)
+
+    else:
+        print("No matching contacts found.")
+
+    print("Comparisons:", result["comparisons"])
+
+    # Convert execution time from seconds to milliseconds
+    print(
+        f"Execution time: "
+        f"{result['execution_time'] * 1000:.6f} ms"
+    )
 
 
 def main():
-    """Demonstrate contact storage using a custom hash map."""
+    """Demonstrate different contact searching algorithms."""
+
+    # Create sample contact records
+    contacts = [
+        Contact("David Smith", "07700900101"),
+        Contact("Emily Wilson", "07700900102"),
+        Contact("James Smith", "07700900103"),
+        Contact("Michael Brown", "07700900104"),
+        Contact("Sarah Johnson", "07700900105")
+    ]
 
     # Initialise the custom hash map
     contact_map = HashMap()
 
-    # Create sample contact objects
-    contacts = [
-        Contact(
-            "James Smith",
-            "07700900123",
-            "james@example.com",
-            "London",
-            "Work"
-        ),
-        Contact(
-            "Sarah Johnson",
-            "07700900124",
-            "sarah@example.com",
-            "Manchester",
-            "Friends"
-        ),
-        Contact(
-            "Emily Wilson",
-            "07700900125",
-            "emily@example.com",
-            "Birmingham",
-            "Family"
-        )
-    ]
-
-    # Store each contact using its phone number as the key
+    # Store contacts using normalised phone numbers
     for contact in contacts:
-        contact_map.put(contact.phone, contact)
+
+        phone = SearchAlgorithms.normalise_phone(
+            contact.phone
+        )
+
+        contact_map.put(phone, contact)
 
     print("=" * 50)
-    print("CONTACTHUB - HASH MAP DEMONSTRATION")
+    print("CONTACTHUB - SEARCH ALGORITHM DEMONSTRATION")
     print("=" * 50)
 
-    # Display all stored contacts
-    print("\nStored contacts:")
+    # Demonstrate partial name searching
+    linear_result = SearchAlgorithms.linear_search(
+        contacts,
+        "Smith",
+        field="name"
+    )
 
-    for contact in contact_map.values():
-        print(contact)
+    display_results(linear_result)
 
-    # Retrieve a contact using its phone number
-    print("\nSearching for contact: 07700900124")
+    # Contacts are already sorted alphabetically in this example
+    binary_result = SearchAlgorithms.binary_search(
+        contacts,
+        "Sarah Johnson"
+    )
 
-    result = contact_map.get("07700900124")
+    display_results(binary_result)
 
-    if result:
-        print("Contact found:", result)
-    else:
-        print("Contact not found.")
+    # Demonstrate exact phone number searching
+    hash_result = SearchAlgorithms.hash_search(
+        contact_map,
+        "07700900103"
+    )
 
-    # Display internal hash map statistics
-    print("\nHash Map Statistics:")
-
-    for key, value in contact_map.statistics().items():
-        print(f"{key}: {value}")
-
-    # Remove a contact from the hash map
-    print("\nDeleting contact: 07700900123")
-
-    if contact_map.remove("07700900123"):
-        print("Contact deleted successfully.")
-
-    print("\nRemaining contacts:", len(contact_map))
+    display_results(hash_result)
 
 
 if __name__ == "__main__":
