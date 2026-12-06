@@ -1,24 +1,27 @@
 from models.contact import Contact
-from data_structures.hash_map import HashMap
-from algorithms.searching import SearchAlgorithms
+from algorithms.sorting import SortingAlgorithms
 
 
 def display_results(result):
-    """Display search results and performance measurements."""
+    """Display sorted contacts and algorithm performance."""
 
     print("\nAlgorithm:", result["algorithm"])
+    print("-" * 45)
 
-    if result["results"]:
+    # Display the sorted contact records
+    for contact in result["results"]:
+        print(contact)
 
-        for contact in result["results"]:
-            print("Contact found:", contact)
+    # Display the number of key comparisons
+    print("\nComparisons:", result["comparisons"])
 
-    else:
-        print("No matching contacts found.")
+    if "swaps" in result:
+        print("Swaps:", result["swaps"])
 
-    print("Comparisons:", result["comparisons"])
+    if "shifts" in result:
+        print("Shifts:", result["shifts"])
 
-    # Convert execution time from seconds to milliseconds
+    # Convert execution time into milliseconds
     print(
         f"Execution time: "
         f"{result['execution_time'] * 1000:.6f} ms"
@@ -26,57 +29,52 @@ def display_results(result):
 
 
 def main():
-    """Demonstrate different contact searching algorithms."""
+    """Demonstrate contact sorting algorithms."""
 
-    # Create sample contact records
+    # Create an intentionally unsorted contact list
     contacts = [
-        Contact("David Smith", "07700900101"),
-        Contact("Emily Wilson", "07700900102"),
-        Contact("James Smith", "07700900103"),
-        Contact("Michael Brown", "07700900104"),
-        Contact("Sarah Johnson", "07700900105")
+        Contact("Sarah Johnson", "07700900101"),
+        Contact("James Smith", "07700900102"),
+        Contact("Emily Wilson", "07700900103"),
+        Contact("David Brown", "07700900104"),
+        Contact("Michael Taylor", "07700900105")
     ]
 
-    # Initialise the custom hash map
-    contact_map = HashMap()
+    print("=" * 50)
+    print("CONTACTHUB - SORTING ALGORITHM DEMONSTRATION")
+    print("=" * 50)
 
-    # Store contacts using normalised phone numbers
+    print("\nOriginal contact list:")
+
     for contact in contacts:
+        print(contact)
 
-        phone = SearchAlgorithms.normalise_phone(
-            contact.phone
-        )
+    # Compare all three algorithms using identical input
+    bubble_result = SortingAlgorithms.bubble_sort(
+        contacts
+    )
 
-        contact_map.put(phone, contact)
+    insertion_result = SortingAlgorithms.insertion_sort(
+        contacts
+    )
 
-    print("=" * 50)
-    print("CONTACTHUB - SEARCH ALGORITHM DEMONSTRATION")
-    print("=" * 50)
+    merge_result = SortingAlgorithms.merge_sort(
+        contacts
+    )
 
-    # Demonstrate partial name searching
-    linear_result = SearchAlgorithms.linear_search(
+    display_results(bubble_result)
+    display_results(insertion_result)
+    display_results(merge_result)
+
+    # Demonstrate descending alphabetical sorting
+    print("\nDescending sorting demonstration:")
+
+    descending_result = SortingAlgorithms.merge_sort(
         contacts,
-        "Smith",
-        field="name"
+        reverse=True
     )
 
-    display_results(linear_result)
-
-    # Contacts are already sorted alphabetically in this example
-    binary_result = SearchAlgorithms.binary_search(
-        contacts,
-        "Sarah Johnson"
-    )
-
-    display_results(binary_result)
-
-    # Demonstrate exact phone number searching
-    hash_result = SearchAlgorithms.hash_search(
-        contact_map,
-        "07700900103"
-    )
-
-    display_results(hash_result)
+    display_results(descending_result)
 
 
 if __name__ == "__main__":
