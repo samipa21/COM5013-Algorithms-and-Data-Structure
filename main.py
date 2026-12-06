@@ -1,80 +1,140 @@
-from models.contact import Contact
-from algorithms.sorting import SortingAlgorithms
+from tempfile import TemporaryDirectory
+from pathlib import Path
 
-
-def display_results(result):
-    """Display sorted contacts and algorithm performance."""
-
-    print("\nAlgorithm:", result["algorithm"])
-    print("-" * 45)
-
-    # Display the sorted contact records
-    for contact in result["results"]:
-        print(contact)
-
-    # Display the number of key comparisons
-    print("\nComparisons:", result["comparisons"])
-
-    if "swaps" in result:
-        print("Swaps:", result["swaps"])
-
-    if "shifts" in result:
-        print("Shifts:", result["shifts"])
-
-    # Convert execution time into milliseconds
-    print(
-        f"Execution time: "
-        f"{result['execution_time'] * 1000:.6f} ms"
-    )
+from services.contact_manager import ContactManager
 
 
 def main():
-    """Demonstrate contact sorting algorithms."""
+    """Demonstrate the contact management service."""
 
-    # Create an intentionally unsorted contact list
-    contacts = [
-        Contact("Sarah Johnson", "07700900101"),
-        Contact("James Smith", "07700900102"),
-        Contact("Emily Wilson", "07700900103"),
-        Contact("David Brown", "07700900104"),
-        Contact("Michael Taylor", "07700900105")
-    ]
+    # Use temporary storage to avoid modifying real contacts
+    with TemporaryDirectory() as directory:
 
-    print("=" * 50)
-    print("CONTACTHUB - SORTING ALGORITHM DEMONSTRATION")
-    print("=" * 50)
+        file_path = Path(directory) / "contacts.json"
 
-    print("\nOriginal contact list:")
+        manager = ContactManager(file_path)
 
-    for contact in contacts:
-        print(contact)
+        print("=" * 55)
+        print("CONTACTHUB - CONTACT MANAGEMENT SYSTEM")
+        print("=" * 55)
 
-    # Compare all three algorithms using identical input
-    bubble_result = SortingAlgorithms.bubble_sort(
-        contacts
-    )
+        # Add sample contact records
+        first_contact = manager.add_contact(
+            name="James Smith",
+            phone="07700900101",
+            email="james@example.com",
+            address="London",
+            category="Work"
+        )
 
-    insertion_result = SortingAlgorithms.insertion_sort(
-        contacts
-    )
+        second_contact = manager.add_contact(
+            name="Sarah Johnson",
+            phone="07700900102",
+            email="sarah@example.com",
+            address="Manchester",
+            category="Friends"
+        )
 
-    merge_result = SortingAlgorithms.merge_sort(
-        contacts
-    )
+        manager.add_contact(
+            name="Emily Wilson",
+            phone="07700900103",
+            email="emily@example.com",
+            address="Birmingham",
+            category="Family"
+        )
 
-    display_results(bubble_result)
-    display_results(insertion_result)
-    display_results(merge_result)
+        print("\nAll contacts:")
 
-    # Demonstrate descending alphabetical sorting
-    print("\nDescending sorting demonstration:")
+        for contact in manager.get_all_contacts():
+            print(contact)
 
-    descending_result = SortingAlgorithms.merge_sort(
-        contacts,
-        reverse=True
-    )
+        # Demonstrate duplicate phone detection
+        print("\nDuplicate detection:")
 
-    display_results(descending_result)
+        try:
+            manager.add_contact(
+                "Duplicate Contact",
+                "07700 900101"
+            )
+
+        except ValueError as error:
+            print(error)
+
+        # Update an existing contact
+        print("\nUpdating contact:")
+
+        updated_contact = manager.update_contact(
+            first_contact.contact_id,
+            name="James Anderson",
+            category="Family"
+        )
+
+        print(updated_contact)
+
+        # Add a contact to favourites
+        manager.toggle_favourite(
+            first_contact.contact_id
+        )
+
+        print("\nFavourite contacts:")
+
+        for contact in manager.get_favourites():
+            print(contact)
+
+        # Search contacts using linear search
+        print("\nLinear search:")
+
+        result = manager.search_contacts(
+            "James",
+            field="name",
+            algorithm="linear"
+        )
+
+        for contact in result["results"]:
+            print(contact)
+
+        # Search contacts using the custom hash map
+        print("\nHash search:")
+
+        result = manager.search_contacts(
+            "07700900102",
+            field="phone",
+            algorithm="hash"
+        )
+
+        for contact in result["results"]:
+            print(contact)
+
+        # Sort contacts alphabetically using Merge Sort
+        print("\nSorted contacts:")
+
+        result = manager.sort_contacts(
+            field="name",
+            algorithm="merge"
+        )
+
+        for contact in result["results"]:
+            print(contact)
+
+        # Delete an existing contact
+        manager.delete_contact(
+            second_contact.contact_id
+        )
+
+        print("\nContact deleted successfully.")
+
+        # Reload contacts to demonstrate persistent storage
+        restored_manager = ContactManager(file_path)
+
+        print("\nRestored contacts:")
+
+        for contact in restored_manager.get_all_contacts():
+            print(contact)
+
+        print("\nApplication statistics:")
+
+        for key, value in restored_manager.get_statistics().items():
+            print(f"{key}: {value}")
 
 
 if __name__ == "__main__":
