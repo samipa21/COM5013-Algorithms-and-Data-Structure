@@ -4,7 +4,7 @@ from tkinter import ttk, messagebox
 from gui.contact_form import ContactForm
 from services.contact_manager import ContactManager
 from algorithms.sorting import SortingAlgorithms
-
+from gui.performance import PerformanceWindow
 
 class ContactDashboard:
     """Main graphical interface for the ContactHub application."""
@@ -996,21 +996,4 @@ class ContactDashboard:
         self.refresh_dashboard()
 
     def show_performance(self):
-        """Display current hash map performance statistics."""
-
-        statistics = self.manager.phone_index.statistics()
-
-        details = (
-            f"Stored records: {statistics['size']}\n\n"
-            f"Bucket capacity: {statistics['capacity']}\n\n"
-            f"Load factor: {statistics['load_factor']:.4f}\n\n"
-            f"Collisions: {statistics['collisions']}\n\n"
-            f"Empty buckets: {statistics['empty_buckets']}\n\n"
-            f"Maximum chain length: "
-            f"{statistics['maximum_chain_length']}"
-        )
-
-        messagebox.showinfo(
-            "Hash Map Performance",
-            details
-        )
+        PerformanceWindow(self.root)
