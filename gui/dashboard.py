@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
-
+from tkinter import filedialog
+from services.csv_service import CSVService
 from gui.contact_form import ContactForm
 from services.contact_manager import ContactManager
 from algorithms.sorting import SortingAlgorithms
@@ -51,7 +52,102 @@ class ContactDashboard:
         self.configure_styles()
         self.create_layout()
         self.refresh_dashboard()
+    def import_contacts(self):
+        """Import contact records from a selected CSV file."""
 
+        file_path = filedialog.askopenfilename(
+            title="Import Contacts",
+            filetypes=[("CSV Files", "*.csv")]
+        )
+
+        # Stop if the user cancels file selection
+        if not file_path:
+            return
+
+        try:
+
+            result = CSVService.import_contacts(
+                self.manager,
+                file_path
+            )
+
+            self.refresh_dashboard()
+
+            summary = (
+                f"Successfully imported: {result['imported']}\n"
+                f"Duplicates skipped: {result['duplicates']}\n"
+                f"Invalid records: {result['invalid']}"
+            )
+
+            # Display details of invalid records
+            if result["errors"]:
+
+                summary += "\n\nValidation errors:\n"
+
+                for error in result["errors"][:5]:
+
+                    summary += (
+                        f"Row {error['row']}: "
+                        f"{error['error']}\n"
+                    )
+
+                if len(result["errors"]) > 5:
+
+                    summary += "\nAdditional errors omitted."
+
+            messagebox.showinfo(
+                "Import Summary",
+                summary
+            )
+
+        except (ValueError, OSError, UnicodeError) as error:
+
+            messagebox.showerror(
+                "Import Failed",
+                str(error)
+            )
+    def export_contacts(self):
+        """Export the complete contact directory to CSV."""
+
+        contacts = self.manager.get_all_contacts()
+
+        if not contacts:
+
+            messagebox.showwarning(
+                "No Contacts",
+                "There are no contacts to export."
+            )
+
+            return
+
+        file_path = filedialog.asksaveasfilename(
+            title="Export Contacts",
+            defaultextension=".csv",
+            initialfile="contacthub_contacts.csv",
+            filetypes=[("CSV Files", "*.csv")]
+        )
+
+        if not file_path:
+            return
+
+        try:
+
+            count = CSVService.export_contacts(
+                contacts,
+                file_path
+            )
+
+            messagebox.showinfo(
+                "Export Successful",
+                f"{count} contacts exported successfully."
+            )
+
+        except (ValueError, OSError) as error:
+
+            messagebox.showerror(
+                "Export Failed",
+                str(error)
+            )
     def configure_styles(self):
         """Configure consistent application widget styles."""
 
@@ -276,7 +372,17 @@ class ContactDashboard:
             style="Primary.TButton",
             command=self.add_contact
         ).pack(side="right", pady=8)
+        ttk.Button(
+            header,
+            text="Export CSV",
+            command=self.export_contacts
+        ).pack(side="right", padx=5)
 
+        ttk.Button(
+            header,
+            text="Import CSV",
+            command=self.import_contacts
+        ).pack(side="right", padx=5)
     def create_statistics(self):
         """Create dashboard statistics cards."""
 

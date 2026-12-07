@@ -406,3 +406,33 @@ class ContactManager:
             "categories": self.get_categories(),
             "hash_map": self.phone_index.statistics()
         }
+    def add_contacts_bulk(self, contacts):
+        """
+        Add multiple validated contacts in one operation.
+
+        Expected time complexity: O(n + m),
+        where n is the existing directory size
+        and m is the number of imported contacts.
+        """
+
+        new_contacts = list(contacts)
+
+        if not new_contacts:
+            return 0
+
+        # Ensure every imported record is a valid Contact object
+        for contact in new_contacts:
+
+            if not isinstance(contact, Contact):
+                raise ValueError("Invalid contact object.")
+
+            contact.validate()
+
+        # Combine existing and imported records
+        updated_contacts = self.contacts + new_contacts
+
+        # Rebuild indexes and persist records only once.
+        # Existing duplicate checks and rollback remain active.
+        self._commit_contacts(updated_contacts)
+
+        return len(new_contacts)
